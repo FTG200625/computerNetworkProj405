@@ -1,0 +1,31 @@
+services:
+  dns:
+    build: .
+    command: [python, dns_service.py]
+    networks: {mail: {ipv4_address: 172.29.71.53}}
+  a:
+    build: .
+    environment: {DOMAIN: a.test, NAME_SERVER: 172.29.71.53, DATABASE: /data/mail.sqlite}
+    volumes: [a-data:/data]
+    cap_add: [NET_ADMIN]
+    ports: ['127.0.0.1:2525:2525']
+    networks: {mail: {ipv4_address: 172.29.71.2}}
+  b:
+    build: .
+    environment: {DOMAIN: b.test, NAME_SERVER: 172.29.71.53, DATABASE: /data/mail.sqlite}
+    volumes: [b-data:/data]
+    cap_add: [NET_ADMIN]
+    ports: ['127.0.0.1:2526:2525']
+    networks: {mail: {ipv4_address: 172.29.71.3}}
+  reference:
+    image: minimail-reference:1.0
+    pull_policy: never
+    environment: {DOMAIN: c.test, NAME_SERVER: 172.29.71.53, ACCOUNTS: 'carol:carol-pass,dave:dave-pass'}
+    ports: ['127.0.0.1:2527:2525']
+    networks: {mail: {ipv4_address: 172.29.71.4}}
+networks:
+  mail:
+    driver: bridge
+    driver_opts: {com.docker.network.bridge.name: br-minimail}
+    ipam: {config: [{subnet: 172.29.71.0/24}]}
+volumes: {a-data: {}, b-data: {}}
