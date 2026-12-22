@@ -1,0 +1,37 @@
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>MiniMail | گزارش شبکه</title><style>
+@page{size:A4;margin:17mm}*{box-sizing:border-box}body{margin:0;color:#19334c;font:14px/1.95 Vazir,Tahoma,Arial,sans-serif}section+section{break-before:page}header{display:flex;justify-content:space-between;border-bottom:3px solid #0d857d;padding-bottom:8px;color:#096e69;font-weight:bold}h1{font-size:25px;margin:20px 0 8px}h2{font-size:17px;color:#066d68;margin:17px 0 3px}p{margin:6px 0 10px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:right;border-bottom:1px solid #ccdade;padding:7px 9px}th{background:#19334c;color:white}aside{border-right:4px solid #0d857d;background:#edf7f6;padding:10px 14px;margin:16px 0}code,bdi{direction:ltr;unicode-bidi:isolate}code{font:12px/1.7 monospace}small{color:#526776}strong{color:#086761} @media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style><section><header><span>شبکه‌های کامپیوتری • بخش چهارم</span><span>MiniMail　 /　 ۱ از ۳</span></header>
+<h1>زمان انتقال و صحت پیوست</h1>
+<p>در مسیر <bdi>a.test → b.test</bdi>، ابزار <code>bench.py</code> در هر اجرا یک پیوست تصادفی به اندازهٔ ۱٬۰۴۸٬۵۷۶ بایت تولید می‌کند. زمان‌سنج پس از ورود کاربران، درست پیش از SEND، شروع می‌شود و پس از FETCH و بررسی اندازه و SHA-256 در گیرنده متوقف می‌شود. بنابراین این زمان، زمان کل عملیات برنامه است، نه صرفاً زمان عبور بسته‌ها از شبکه.</p>
+<h2>مقایسهٔ اجراهای ثبت‌شده در آرشیو گروه</h2>
+<table><tr><th>شرایط شبکه</th><th>زمان (ثانیه)</th><th>بایت دریافتی</th><th>تطابق هش</th></tr>
+<tr><td>عادی</td><td>0.056131</td><td>1048576</td><td>بله</td></tr><tr><td>فقط تأخیر ۱۰ میلی‌ثانیه</td><td>0.341291</td><td>1048576</td><td>بله</td></tr><tr><td>فقط اتلاف ۱٪</td><td>0.074268</td><td>1048576</td><td>بله</td></tr><tr><td>تأخیر ۱۰ میلی‌ثانیه و اتلاف ۱٪</td><td>0.933651</td><td>1048576</td><td>بله</td></tr></table>
+<aside>در اجرای ترکیبی زمان انتقال ۰٫۸۷۷۵۲ ثانیه بیشتر شد؛ یعنی حدود ۱۶٫۶ برابر حالت عادی. اندازه و هش در هر جفت مبدأ و مقصد یکسان بود. فایل تصادفی بین اجراها عوض می‌شود.</aside>
+<p>تأخیر، زمان رفت‌وبرگشت برای تأییدها را بیشتر می‌کند. گم‌شدن داده یا تأیید نیز می‌تواند به ارسال مجدد یا کاهش سرعت ارسال منجر شود. با یک نمونه از هر حالت، سهم جداگانهٔ این عوامل یا میانگین عملکرد قابل تعیین نیست.</p>
+<h2>محل اعمال اختلال و منابع اندازه‌گیری</h2>
+<p>طبق طرح آزمایش، صف خروجی <code>eth0</code> هر دو سرویس a و b در Docker باید با دستور زیر تنظیم شود. سرور مرجع و DNS تغییر نمی‌کنند. آرشیو قبلی خروجی هم‌زمان شمارنده‌های صف را برای ردیف ترکیبی ندارد.</p>
+<code>tc qdisc add dev eth0 root netem delay 10ms loss 1%</code>
+<p><small>منابع: دو ردیف عادی و ترکیبی در <code>results.csv</code> و نخستین ردیف داده در <code>latency_10ms.csv</code> و <code>packet_loss_1pct.csv</code>. هش‌های کامل در همین فایل‌ها هستند. اجرای loopback در مقایسه وارد نشده است.</small></p></section>
+<section><header><span>تحلیل بسته‌ها • Wireshark</span><span>MiniMail　 /　 ۲ از ۳</span></header>
+<h1>از جست‌وجوی مقصد تا تحویل پیام</h1>
+<h2>۱. جست‌وجوی DNS در ضبط محلی</h2>
+<p>در <code>dns_local.pcap</code> بستهٔ ۱ رکورد MX دامنهٔ <bdi>b.test</bdi> را می‌پرسد و بستهٔ ۲ میزبان <bdi>mail.b.test</bdi> را با اولویت ۱۰ برمی‌گرداند. بسته‌های ۳ و ۴ جست‌وجوی A و پاسخ <bdi>127.0.0.2</bdi> هستند. این ضبط UDP روی loopback مستقل از شبکهٔ Docker است.</p>
+<h2>۲. اتصال TCP بین دو سرور گروه</h2>
+<p>فایل <code>network-tests_relay.pcap</code> فقط ترافیک TCP بین دو سرور را نگه می‌دارد. شماره‌ها مربوط به نسخهٔ فیلترشدهٔ همراه گزارش‌اند. مسیر این جریان:</p>
+<code>172.29.71.2:38462 → 172.29.71.3:2525</code>
+<table><tr><th>شمارهٔ بسته</th><th>رویداد</th><th>تفسیر</th></tr><tr><td>739، 740، 741</td><td>SYN / SYN-ACK / ACK</td><td>برقراری اتصال</td></tr><tr><td>742، 744</td><td>HELLO / 200</td><td>معرفی دامنهٔ مبدأ</td></tr><tr><td>746، 747</td><td>RELAY / 202</td><td>آمادگی دریافت پیوست، نه تحویل نهایی</td></tr><tr><td>770، 773، 774</td><td>داده، تکرار، DSACK</td><td>تأیید دریافت بازهٔ تکراری</td></tr></table>
+<h2>۳. شواهد ارسال مجدد</h2>
+<p>بسته‌های ۷۷۰ و ۷۷۳ دقیقاً ۲۱٬۷۲۰ بایت یکسان با شمارهٔ ترتیب نسبی ۳۷۱۰۳۹ دارند. تأیید تجمعی در ۷۷۲ از انتهای این بازه عبور کرده و در ۷۷۴ بازهٔ تکراری با DSACK مشخص است. این الگو با ارسال مجدد غیرضروری سازگار است؛ به‌تنهایی گم‌شدن بستهٔ اصلی را ثابت نمی‌کند.</p>
+<code>frame.number == 770 || frame.number == 773 || frame.number == 774</code>
+<aside>هش اعلام‌شده در بستهٔ ۷۴۶ با <code>d9057ba4</code> شروع می‌شود، اما هش اجرای ترکیبی صفحهٔ اول با <code>7837bd6c</code>. این دو اجرا متفاوت‌اند. در ضبط مستقل اتلاف ۱٪ نیز هش <code>751bcb9d</code> با ردیف capture تطابق دارد، ولی تکرار روشن همان بازه دیده نشد.</aside></section>
+<section><header><span>سازگاری و بازیابی خطا</span><span>MiniMail　 /　 ۳ از ۳</span></header>
+<h1>رفتار سامانه در موفقیت و شکست</h1>
+<h2>سازگاری با سرور مرجع</h2>
+<p>در پیکربندی Compose، دو سرور گروه، سرویس DNS و سرور مرجع <bdi>c.test</bdi> روی شبکهٔ مشترک قرار دارند. طبق لاگ Docker گروه در <code>p2-roundtrip-c.txt</code>، در هر چهار مسیر رفت و برگشت بین مرجع و دو دامنهٔ گروه، متن و پیوست یکسان بودند و پیام فقط یک بار ذخیره شد.</p>
+<p>تکرار همان شناسه و محتوا نسخهٔ دوم نساخت. تعارض محتوای پیام با همان شناسه کد ۴۰۹ و گیرندهٔ ناشناخته کد ۵۵۰ داد. هر هفت سناریوی لاگ مرجع موفق‌اند. این نتیجه از آرشیو گروه است؛ پنج آزمون یکپارچهٔ محلی نیز جداگانه اجرا و تأیید شدند.</p>
+<h2>قطع مسیر هنگام انتقال</h2>
+<p>در آزمون محلی <code>check_failure.py</code>، یک واسط بین دو سرور واقعی برنامه پس از پاسخ ۲۰۲ فقط ۱۰۲۴ بایت از پیوست یک MiB را عبور داد. یک بار مسیر را بست و بار دیگر انتقال را ۱۲ ثانیه متوقف کرد. زمان از آغاز ارسال تا دریافت خطای فرستنده ثبت شد.</p>
+<table><tr><th>سناریو</th><th>ثانیه</th><th>پاسخ مبدأ</th><th>پیام ناقص</th></tr><tr><td>قطع اتصال</td><td>0.061411</td><td>451 / reset</td><td>صفر</td></tr><tr><td>توقف داده</td><td>10.147912</td><td>451 / timed out</td><td>صفر</td></tr></table>
+<p>در هر دو سناریو صندوق خالی بود، جدول‌های mail و files مقصد هیچ سطری نداشتند، پوشه‌های موقت خالی بودند و نشست فرستنده به LIST پاسخ داد. در حالت توقف، بسته‌شدن سمت مقصد نیز با پایان جریان خواندن تأیید شد. شکست انتقال در CSV به معنی موفقیت آزمون مدیریت خطاست.</p>
+<aside id="extra">محدودیت شواهد: برای نسبت دادن شمارهٔ دقیق ارسال مجدد به اجرای ترکیبی، باید ضبط، هش فایل و آمار صف هر دو سرور در یک اجرای مشترک ثبت شوند. تست توقف محلی نیز شبیه‌سازی وقفهٔ مسیر است، نه خاموشی کانتینر.</aside>
+<small>شواهد: <code>failure.log</code>، <code>failures.csv</code>، <code>integration.log</code> و <code>dns_run.log</code> در <code>results</code>.</small></section></html>
