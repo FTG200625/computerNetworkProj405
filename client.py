@@ -35,10 +35,21 @@ def main():
                     if t=='FETCH' and r['code']==200:
                         items=metadata(r['mail']['attachments'])
                         with tempfile.TemporaryDirectory() as tmp:
-                            s.settimeout(10); paths=receive_files(s,items,tmp); s.settimeout(25)
+                            previous_timeout = s.gettimeout()
+                            try:
+                                s.settimeout(10)
+                                paths = receive_files(s, items, tmp)
+                            finally:
+
+                               
+                                if s.fileno() != -1:
+                                    s.settimeout(previous_timeout)
                             if paths:
-                                Path('downloads').mkdir(exist_ok=True); out=Path(tempfile.mkdtemp(dir='downloads')); print(out)
-                                for i,(p,item) in enumerate(zip(paths,items)): shutil.copyfile(p,out/(str(i)+'-'+item['name']))
+                                Path('downloads').mkdir(exist_ok=True)
+                                out = Path(tempfile.mkdtemp(dir='downloads'))
+                                print(out)
+                                for i, (path, item) in enumerate(zip(paths, items)):
+                                    shutil.copyfile(path, out / (str(i) + '-' + item['name']))
                 elif t=='SEND' and len(v)>=3:
                     paths=list(map(Path,v[3:])); last=(draft(*v[:3],paths),paths); r=upload(s,*last)
                 elif t=='RETRY' and last: r=upload(s,*last)

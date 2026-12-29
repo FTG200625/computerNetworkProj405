@@ -43,7 +43,6 @@ class Handler(socketserver.BaseRequestHandler):
                     if t in ('SEND','RELAY','FETCH','DELETE'):
                         if not isinstance(q.get('msg_id'),str): raise ValueError('expected UUID')
                         uuid.UUID(q['msg_id']); mid={'msg_id':q['msg_id']}
-                    self.request.settimeout(10)
                     with tempfile.TemporaryDirectory() as tmp: self.command(db,q,t,tmp,mid)
                 except FrameSize as e: self.reply(t,400,message=str(e)); return
                 except (EOFError,ConnectionError,TimeoutError) as e:
@@ -76,7 +75,16 @@ class Handler(socketserver.BaseRequestHandler):
             elif t=='RELAY': raise Failure(550,'wrong destination domain')
             paths=[]
             if m['attachments']:
-                self.reply(t,202,**mid); paths=receive_files(self.request,m['attachments'],tmp)
+                self.reply(t,202,**mid)
+
+             
+                self.request.settimeout(10)
+                try:
+                    paths=receive_files(self.request,m['attachments'],tmp)
+                finally:
+
+                  
+                    self.request.settimeout(None)
             if d==DOMAIN: store.deliver(db,m,paths)
             else: relay(d,m,paths)
             self.reply(t,250 if t=='RELAY' else 200,**mid)

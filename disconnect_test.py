@@ -1,81 +1,70 @@
-
+import hashlib
+import os
 import socket
 import uuid
-import hashlib
-import json
-import struct
 
-HOST = "127.0.0.1"
-PORT = 2525
+from client import rpc
+from wire import recv, send
 
-
-def send(sock, obj):
-    data = json.dumps(obj).encode()
-    sock.sendall(struct.pack("!I", len(data)) + data)
+HOST = os.getenv("MAIL_HOST_A", "127.0.0.1")
+PORT = int(os.getenv("MAIL_PORT_A", "2525"))
 
 
-def recv(sock):
-    header = sock.recv(4)
-    if len(header) != 4:
-        raise ConnectionError("Server closed connection")
-
-    size = struct.unpack("!I", header)[0]
-    data = b""
-
-    while len(data) < size:
-        chunk = sock.recv(size - len(data))
-        if not chunk:
-            raise ConnectionError("Incomplete response")
-        data += chunk
-
-    return json.loads(data.decode())
-
-
-s = socket.create_connection((HOST, PORT))
-
-try:
-    # ثبت‌نام کاربر آزمایشی
-    send(s, {
-        "type": "REGISTER",
-        "user": "disconnect_user",
-        "password": "test"
-    })
-    print("REGISTER:", recv(s))
-
-    # ورود به حساب
-    send(s, {
-        "type": "LOGIN",
-        "user": "disconnect_user",
-        "password": "test"
-    })
-    print("LOGIN:", recv(s))
-
-    # ساخت فایل آزمایشی یک مگابایتی
+def main():
+    user = "disconnect_" + uuid.uuid4().hex[:10]
+    password = uuid.uuid4().hex
+    message_id = str(uuid.uuid4())
     data = b"A" * (1024 * 1024)
 
-    message = {
-        "type": "SEND",
-        "msg_id": str(uuid.uuid4()),
-        "to": "disconnect_user@a.test",
-        "subject": "Disconnect test",
-        "body": "Interrupted attachment test",
-        "attachments": [{
-            "name": "large_test.bin",
-            "size": len(data),
-            "sha256": hashlib.sha256(data).hexdigest()
-        }]
-    }
+    with socket.create_connection((HOST, PORT), timeout=15) as sock:
+        registration = rpc(sock, "REGISTER", user=user, password=password)
+        print("REGISTER:", registration)
+        if registration.get("code") != 200:
+            raise RuntimeError("Could not create the temporary test account")
+        login = rpc(sock, "LOGIN", user=user, password=password)
+        print("LOGIN:", login)
+        if login.get("code") != 200:
+            raise RuntimeError("Could not log in to the temporary test account")
 
-    # ارسال درخواست پیام
-    send(s, message)
-    response = recv(s)
-    print("SEND response:", response)
+        send(sock, {
+            "type": "SEND",
+            "msg_id": message_id,
+            "to": f"{user}@a.test",
+            "subject": "Interrupted attachment test",
+            "body": "The connection is closed before the attachment is complete.",
+            "attachments": [{
+                "name": "large_test.bin",
+                "size": len(data),
+                "sha256": hashlib.sha256(data).hexdigest(),
+            }],
+        })
+        accepted = recv(sock)
+        print("SEND response:", accepted)
+        if accepted.get("code") != 202:
+            raise RuntimeError(f"Expected SEND 202, received {accepted}")
 
-    if response.get("code") == 202:
-        # ارسال فقط بخشی از فایل
-        s.sendall(data[:1024])
-        print("Only 1024 bytes sent. Closing connection.")
+        sock.sendall(data[:1024])
+        print("Sent 1024 of", len(data), "bytes; closing the connection.")
 
-finally:
-    s.close()
-    print("Connection closed.")
+
+  
+    with socket.create_connection((HOST, PORT), timeout=15) as verify:
+        verify.settimeout(15)
+        login = rpc(verify, "LOGIN", user=user, password=password)
+        print("Verification LOGIN:", login)
+        if login.get("code") != 200:
+            raise RuntimeError("Could not reconnect for inbox verification")
+        listing = rpc(verify, "LIST")
+        print("Verification LIST:", listing)
+        if listing.get("code") != 200:
+            raise RuntimeError("Could not list the test inbox")
+        present = any(item.get("msg_id") == message_id for item in listing.get("messages", []))
+        print("Incomplete message stored:", present)
+        if present:
+            raise AssertionError("The incomplete message was stored in the inbox")
+
+    print("PASS: interrupted upload was not stored.")
+
+
+if __name__ == "__main__":
+    main()
