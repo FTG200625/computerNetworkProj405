@@ -1,0 +1,111 @@
+2026-12-30 17:23:09,042 127.0.0.1 connection ended during ERROR: peer disconnected
+test_cross_domain_file (test_system.Integration.test_cross_domain_file) ... 2026-12-30 17:23:09,562 127.0.0.1 connection ended during ERROR: peer disconnected
+2026-12-30 17:23:09,632 127.0.0.1 REGISTER 200
+2026-12-30 17:23:09,659 127.0.0.1 LOGIN 200
+2026-12-30 17:23:09,751 127.0.0.1 REGISTER 200
+2026-12-30 17:23:09,778 127.0.0.1 LOGIN 200
+2026-12-30 17:23:09,779 127.0.0.1 SEND 202
+DNS query b.test 15
+DNS query mx.b.test 1
+2026-12-30 17:23:09,810 127.0.0.1 HELLO 200
+2026-12-30 17:23:09,818 127.0.0.1 RELAY 202
+2026-12-30 17:23:09,840 127.0.0.1 RELAY 250
+2026-12-30 17:23:09,840 127.0.0.1 SEND 200
+2026-12-30 17:23:09,841 127.0.0.1 connection ended during ERROR: peer disconnected
+2026-12-30 17:23:09,845 127.0.0.1 FETCH 200
+2026-12-30 17:23:09,865 127.0.0.1 connection ended during ERROR: peer disconnected
+2026-12-30 17:23:09,865 127.0.0.1 connection ended during ERROR: peer disconnected
+ok
+test_cross_domain_multiple_attachments (test_system.Integration.test_cross_domain_multiple_attachments) ... 2026-12-30 17:23:09,916 127.0.0.1 REGISTER 200
+2026-12-30 17:23:09,945 127.0.0.1 LOGIN 200
+2026-12-30 17:23:10,029 127.0.0.1 REGISTER 200
+2026-12-30 17:23:10,063 127.0.0.1 LOGIN 200
+2026-12-30 17:23:10,069 127.0.0.1 SEND 202
+DNS cache hit b.test 15
+DNS cache hit mx.b.test 1
+2026-12-30 17:23:10,094 127.0.0.1 HELLO 200
+2026-12-30 17:23:10,103 127.0.0.1 RELAY 202
+2026-12-30 17:23:10,112 127.0.0.1 RELAY 250
+2026-12-30 17:23:10,113 127.0.0.1 SEND 200
+2026-12-30 17:23:10,114 127.0.0.1 connection ended during ERROR: peer disconnected
+2026-12-30 17:23:10,117 127.0.0.1 FETCH 200
+2026-12-30 17:23:10,123 127.0.0.1 connection ended during ERROR: peer disconnected
+ok
+2026-12-30 17:23:10,123 127.0.0.1 connection ended during ERROR: peer disconnected
+test_fetch_disconnect_preserves_attachment (test_system.Integration.test_fetch_disconnect_preserves_attachment) ... 2026-12-30 17:23:10,167 127.0.0.1 REGISTER 200
+2026-12-30 17:23:10,194 127.0.0.1 LOGIN 200
+2026-12-30 17:23:10,207 127.0.0.1 SEND 202
+2026-12-30 17:23:10,262 127.0.0.1 SEND 200
+2026-12-30 17:23:10,319 127.0.0.1 LOGIN 200
+2026-12-30 17:23:10,329 127.0.0.1 FETCH 200
+2026-12-30 17:23:10,340 127.0.0.1 connection ended during FETCH: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-12-30 17:23:10,440 127.0.0.1 LOGIN 200
+2026-12-30 17:23:10,448 127.0.0.1 FETCH 200
+ok
+test_framing_and_concurrency (test_system.Integration.test_framing_and_concurrency) ... 2026-12-30 17:23:10,485 127.0.0.1 connection ended during ERROR: peer disconnected
+2026-12-30 17:23:10,485 127.0.0.1 connection ended during ERROR: peer disconnected
+2026-12-30 17:23:10,597 127.0.0.1 LIST 403
+2026-12-30 17:23:10,597 127.0.0.1 QUIT 200
+2026-12-30 17:23:10,598 127.0.0.1 LIST 403
+2026-12-30 17:23:10,598 127.0.0.1 LIST 403
+2026-12-30 17:23:10,598 127.0.0.1 QUIT 200
+2026-12-30 17:23:10,598 127.0.0.1 QUIT 200
+2026-12-30 17:23:10,599 127.0.0.1 LIST 403
+2026-12-30 17:23:10,599 127.0.0.1 QUIT 200
+2026-12-30 17:23:10,599 127.0.0.1 LIST 403
+2026-12-30 17:23:10,599 127.0.0.1 QUIT 200
+ok
+test_mailbox (test_system.Integration.test_mailbox) ... 2026-12-30 17:23:10,642 127.0.0.1 REGISTER 200
+2026-12-30 17:23:10,672 127.0.0.1 REGISTER 409
+2026-12-30 17:23:10,703 127.0.0.1 LOGIN 401
+2026-12-30 17:23:10,729 127.0.0.1 LOGIN 200
+2026-12-30 17:23:10,732 127.0.0.1 SEND 200
+2026-12-30 17:23:10,733 127.0.0.1 SEND 200
+2026-12-30 17:23:10,733 127.0.0.1 LIST 200
+2026-12-30 17:23:10,734 127.0.0.1 SEND 409
+2026-12-30 17:23:10,735 127.0.0.1 FETCH 200
+2026-12-30 17:23:10,736 127.0.0.1 DELETE 200
+2026-12-30 17:23:10,737 127.0.0.1 SEND 200
+2026-12-30 17:23:10,738 127.0.0.1 FETCH 404
+DNS query unknown.test 15
+2026-12-30 17:23:10,739 127.0.0.1 SEND 550
+ok
+2026-12-30 17:23:10,739 127.0.0.1 connection ended during ERROR: peer disconnected
+test_multiple_attachments (test_system.Integration.test_multiple_attachments) ... 2026-12-30 17:23:10,788 127.0.0.1 REGISTER 200
+2026-12-30 17:23:10,816 127.0.0.1 LOGIN 200
+2026-12-30 17:23:10,820 127.0.0.1 SEND 202
+2026-12-30 17:23:10,825 127.0.0.1 SEND 200
+2026-12-30 17:23:10,827 127.0.0.1 FETCH 200
+ok
+test_relay_and_restart (test_system.Integration.test_relay_and_restart) ... 2026-12-30 17:23:10,835 127.0.0.1 connection ended during ERROR: peer disconnected
+2026-12-30 17:23:10,879 127.0.0.1 REGISTER 200
+2026-12-30 17:23:10,906 127.0.0.1 LOGIN 200
+2026-12-30 17:23:10,927 127.0.0.1 RELAY 403
+2026-12-30 17:23:10,928 127.0.0.1 HELLO 200
+2026-12-30 17:23:10,930 127.0.0.1 RELAY 403
+2026-12-30 17:23:10,950 127.0.0.1 RELAY 250
+2026-12-30 17:23:10,951 127.0.0.1 RELAY 250
+2026-12-30 17:23:10,953 127.0.0.1 RELAY 409
+2026-12-30 17:23:10,955 127.0.0.1 FETCH 200
+2026-12-30 17:23:11,479 127.0.0.1 connection ended during ERROR: peer disconnected
+2026-12-30 17:23:11,534 127.0.0.1 LOGIN 200
+2026-12-30 17:23:11,535 127.0.0.1 LIST 200
+2026-12-30 17:23:11,536 127.0.0.1 connection ended during ERROR: peer disconnected
+ok
+test_transfer_failure (test_system.Integration.test_transfer_failure) ... 2026-12-30 17:23:11,631 127.0.0.1 REGISTER 200
+2026-12-30 17:23:11,687 127.0.0.1 LOGIN 200
+2026-12-30 17:23:11,690 127.0.0.1 SEND 202
+2026-12-30 17:23:11,694 127.0.0.1 SEND 451
+2026-12-30 17:23:11,696 127.0.0.1 LIST 200
+2026-12-30 17:23:11,697 127.0.0.1 SEND 202
+2026-12-30 17:23:21,706 127.0.0.1 connection ended during SEND: timed out
+2026-12-30 17:23:21,760 127.0.0.1 LOGIN 200
+2026-12-30 17:23:21,761 127.0.0.1 LIST 200
+ok
+2026-12-30 17:23:21,762 127.0.0.1 connection ended during ERROR: peer disconnected
+
+----------------------------------------------------------------------
+Ran 8 tests in 13.280s
+
+OK
+loopback 1048576 0.084584 success 

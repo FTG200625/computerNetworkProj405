@@ -1,0 +1,11 @@
+test_rejects_malformed_metadata (test_wire.MetadataTests.test_rejects_malformed_metadata) ... ok
+test_valid_metadata (test_wire.MetadataTests.test_valid_metadata) ... ok
+test_checksum_mismatch_cleans_every_file (test_wire.ReceiveFilesTests.test_checksum_mismatch_cleans_every_file) ... ok
+test_short_transfer_cleans_partial_file (test_wire.ReceiveFilesTests.test_short_transfer_cleans_partial_file) ... ok
+test_timeout_cleans_partial_file (test_wire.ReceiveFilesTests.test_timeout_cleans_partial_file) ... ok
+test_valid_and_zero_byte_attachments (test_wire.ReceiveFilesTests.test_valid_and_zero_byte_attachments) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.080s
+
+OK

@@ -1,0 +1,3 @@
+condition,file_bytes,duration_seconds,result,sent_sha256,forwarded_bytes,received_sha256,error,msg_id
+disconnect,1048576,0.058004,failed,af33d0810ff3744420b5bcf2ed8b31e9025efec485a91dfbfd558804d98aac0a,1024,,destination: [WinError 10054] An existing connection was forcibly closed by the remote host,03cd986a-caf9-4328-86b8-01ca413dda61
+stall,1048576,10.055729,failed,af33d0810ff3744420b5bcf2ed8b31e9025efec485a91dfbfd558804d98aac0a,1024,,destination: timed out,c4897b14-b4a9-4825-89ae-03c44f7ded92
