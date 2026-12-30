@@ -26,6 +26,17 @@ def relay(domain,m,paths):
     except (OSError,EOFError,ValueError,IndexError,struct.error) as e: raise Failure(451,'destination: '+str(e))
 
 class Handler(socketserver.BaseRequestHandler):
+    def log_failure(self, t, mid, code, reason):
+        """Log a failed request with its message ID whenever one is available."""
+        logging.warning(
+            '%s command=%s msg_id=%s code=%s error=%s',
+            self.client_address[0],
+            t,
+            mid.get('msg_id', '-'),
+            code,
+            str(reason),
+        )
+
     def reply(self,t,c,**extra):
         send(self.request,dict(type=t,code=c,**extra)); logging.info('%s %s %d',self.client_address[0],t,c)
 
@@ -44,13 +55,25 @@ class Handler(socketserver.BaseRequestHandler):
                         if not isinstance(q.get('msg_id'),str): raise ValueError('expected UUID')
                         uuid.UUID(q['msg_id']); mid={'msg_id':q['msg_id']}
                     with tempfile.TemporaryDirectory() as tmp: self.command(db,q,t,tmp,mid)
-                except FrameSize as e: self.reply(t,400,message=str(e)); return
+                except FrameSize as e:
+                    self.log_failure(t,mid,400,e)
+                    self.reply(t,400,message=str(e))
+                    return
                 except (EOFError,ConnectionError,TimeoutError) as e:
-                    logging.info('%s connection ended during %s: %s',self.client_address[0],t,e); return
-                except Failure as e: self.reply(t,e.code,message=str(e),**mid)
-                except (KeyError,ValueError,AttributeError,TypeError,RecursionError): self.reply(t,400,message='invalid request')
+                    # The peer is gone or the attachment receive timed out;
+                    # no protocol response can be sent on this connection.
+                    self.log_failure(t,mid,'no-response',e)
+                    return
+                except Failure as e:
+                    self.log_failure(t,mid,e.code,e)
+                    self.reply(t,e.code,message=str(e),**mid)
+                except (KeyError,ValueError,AttributeError,TypeError,RecursionError) as e:
+                    self.log_failure(t,mid,400,e)
+                    self.reply(t,400,message='invalid request',**mid)
                 except (sqlite3.Error,OSError,OverflowError) as e:
-                    self.reply(t,451,message='storage or I/O failure',**mid); logging.warning('%s',e); return
+                    self.log_failure(t,mid,451,e)
+                    self.reply(t,451,message='storage or I/O failure',**mid)
+                    return
 
     def command(self,db,q,t,tmp,mid):
         if t in ('LOGIN','REGISTER'):
